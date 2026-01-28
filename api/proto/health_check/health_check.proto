@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package health_check;
+
+import "google/api/annotations.proto";
+
+option go_package = "github.com/suncade/gogenesis/api/proto/health_check";
+
+// ==================== Messages ====================
+
+message HealthCheckRequest {
+  // Empty request message
+}
+
+message HealthCheckResponse {
+  // Database connection status
+  string db_status = 1;
+}
+
+// ==================== Service ====================
+
+service HealthCheckService {
+  // Health check endpoint
+  // Checks the health status of the service and database connection
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse) {
+    option (google.api.http) = {
+      get: "/health"
+    };
+  }
+}

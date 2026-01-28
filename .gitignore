@@ -1,0 +1,49 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+bin/
+tmp/
+
+# Go workspace file
+go.work
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+build-errors.log
+
+# Generated files (will be committed, but useful for local ignores)
+# api/openapi/*.yaml (keep generated files in version control)
+
+# Dependencies
+vendor/
+
+# Test coverage
+coverage.cov
+coverage.html
+
+# Air
+tmp/
+
+# Database
+*.db
+*.sqlite

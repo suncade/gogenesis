@@ -1,0 +1,147 @@
+syntax = "proto3";
+
+package user;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "validate/validate.proto";
+
+option go_package = "github.com/suncade/gogenesis/api/proto/user";
+
+// ==================== Messages ====================
+
+message GetAllUserRequest {
+  string name = 1;
+  string username = 2;
+  string email = 3;
+  int32 page = 4;
+  int32 per_page = 5;
+}
+
+message GetUserDetailRequest {
+  string uuid = 1 [
+    (validate.rules).string.uuid = true,
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message CreateUserRequest {
+  string name = 1 [
+    (validate.rules).string = {min_len: 1, max_len: 100},
+    (google.api.field_behavior) = REQUIRED
+  ];
+  string username = 2 [
+    (validate.rules).string = {min_len: 3, max_len: 50},
+    (google.api.field_behavior) = REQUIRED
+  ];
+  string email = 3 [
+    (validate.rules).string.email = true,
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message UpdateUserRequest {
+  string uuid = 1 [
+    (validate.rules).string.uuid = true,
+    (google.api.field_behavior) = REQUIRED
+  ];
+  string name = 2 [
+    (validate.rules).string = {min_len: 1, max_len: 100},
+    (google.api.field_behavior) = OPTIONAL
+  ];
+  string username = 3 [
+    (validate.rules).string = {min_len: 3, max_len: 50},
+    (google.api.field_behavior) = OPTIONAL
+  ];
+  string email = 4 [
+    (validate.rules).string.email = true,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message DeleteUserRequest {
+  string uuid = 1 [
+    (validate.rules).string.uuid = true,
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message CreateUserResponse {
+  string uuid = 1;
+}
+
+message UpdateDeleteResponse {
+  string message = 1;
+}
+
+message GetAllUserResponse {
+  string message = 1;
+  GetAllUserData data = 2;
+}
+
+message GetUserDetailResponse {
+  string message = 1;
+  UserData data = 2;
+}
+
+message GetAllUserData {
+  repeated UserData users = 1;
+  PaginationData pagination = 2;
+}
+
+message UserData {
+  string uuid = 1;
+  string name = 2;
+  string username = 3;
+  string email = 4;
+  string created_at = 5;
+  string updated_at = 6;
+}
+
+message PaginationData {
+  int32 page = 1;
+  int32 per_page = 2;
+  int32 page_count = 3;
+  int64 total_count = 4;
+}
+
+// ==================== Service ====================
+
+service UserService {
+  // Create user
+  rpc Create(CreateUserRequest) returns (CreateUserResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/users"
+      body: "*"
+    };
+  }
+
+  // Get all users with pagination
+  rpc GetAll(GetAllUserRequest) returns (GetAllUserResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/users"
+    };
+  }
+
+  // Get user detail by UUID
+  rpc GetDetail(GetUserDetailRequest) returns (GetUserDetailResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/users/{uuid}"
+    };
+  }
+
+  // Update user
+  rpc Update(UpdateUserRequest) returns (UpdateDeleteResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/users/{uuid}"
+      body: "*"
+    };
+  }
+
+  // Delete user
+  rpc Delete(DeleteUserRequest) returns (UpdateDeleteResponse) {
+    option (google.api.http) = {
+      delete: "/api/v1/users/{uuid}"
+    };
+  }
+}
