@@ -92,10 +92,12 @@ make proto-gen-all
 
 # 数据库迁移
 go run main.go migrate create --name create_users_table  # 创建新迁移
-go run main.go migrate up                                # 运行待执行的迁移
+go run main.go migrate up                                # 运行待执行的迁移（会插入默认 admin 用户，见下方）
 go run main.go migrate down                              # 回滚最后一批迁移
 go run main.go migrate status                            # 检查迁移状态
 ```
+
+**默认管理员**：执行 `migrate up` 后会自动创建用户 `admin`（邮箱 `admin@test.com`，初始密码 `Admin@123`），首次登录后请修改密码。详见 [部署指南](docs/DEPLOYMENT.md#默认管理员账号)。
 
 ### 开发模式（热重载）
 

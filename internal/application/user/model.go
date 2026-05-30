@@ -5,9 +5,15 @@ import (
 )
 
 type CreateUpdateUserRequest struct {
-	Name     string
-	Username string
-	Email    string
+	Name                string
+	Username            string
+	Email               string
+	Password            string
+	PasswordConfirm     string
+	RoleIDs             []int64
+	OldPassword         string
+	NewPassword         string
+	NewPasswordConfirm  string
 }
 
 type GetAllUserRequest struct {

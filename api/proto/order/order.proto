@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+package order;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "validate/validate.proto";
+
+option go_package = "github.com/suncade/gogenesis/api/proto/order";
+
+// ==================== Messages ====================
+
+message GetAllOrderRequest {
+  string number = 1;
+  int32 page = 2;
+  int32 per_page = 3;
+}
+
+message GetOrderDetailRequest {
+  string uuid = 1 [
+    (validate.rules).string.uuid = true,
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message CreateOrderRequest {
+  string number = 1 [
+    (validate.rules).string = {min_len: 1, max_len: 100},
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message UpdateOrderRequest {
+  string uuid = 1 [
+    (validate.rules).string.uuid = true,
+    (google.api.field_behavior) = REQUIRED
+  ];
+  string number = 2 [
+    (validate.rules).string = {min_len: 1, max_len: 100},
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message DeleteOrderRequest {
+  string uuid = 1 [
+    (validate.rules).string.uuid = true,
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message CreateOrderResponse {
+  string message = 1;
+  string uuid = 2;
+}
+
+message UpdateDeleteOrderResponse {
+  string message = 1;
+}
+
+message GetAllOrderResponse {
+  string message = 1;
+  GetAllOrderData data = 2;
+}
+
+message GetOrderDetailResponse {
+  string message = 1;
+  OrderData data = 2;
+}
+
+message GetAllOrderData {
+  repeated OrderData orders = 1;
+  PaginationData pagination = 2;
+}
+
+message OrderData {
+  string uuid = 1;
+  string number = 2;
+  string created_at = 3;
+  string updated_at = 4;
+}
+
+message PaginationData {
+  int32 page = 1;
+  int32 per_page = 2;
+  int32 page_count = 3;
+  int64 total_count = 4;
+}
+
+// ==================== Service ====================
+
+service OrderService {
+  rpc Create(CreateOrderRequest) returns (CreateOrderResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/orders"
+      body: "*"
+    };
+  }
+
+  rpc GetAll(GetAllOrderRequest) returns (GetAllOrderResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/orders"
+    };
+  }
+
+  rpc GetDetail(GetOrderDetailRequest) returns (GetOrderDetailResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/orders/{uuid}"
+    };
+  }
+
+  rpc Update(UpdateOrderRequest) returns (UpdateDeleteOrderResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/orders/{uuid}"
+      body: "*"
+    };
+  }
+
+  rpc Delete(DeleteOrderRequest) returns (UpdateDeleteOrderResponse) {
+    option (google.api.http) = {
+      delete: "/api/v1/orders/{uuid}"
+    };
+  }
+}

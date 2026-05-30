@@ -31,6 +31,11 @@ type Config struct {
 	RedisHost              string        `mapstructure:"REDIS_HOST"`
 	RedisPort              int           `mapstructure:"REDIS_PORT"`
 	RedisPassword          string        `mapstructure:"REDIS_PASSWORD"`
+	RedisAuthDB            int           `mapstructure:"REDIS_AUTH_DB"`
+	JWTAccessSecret        string        `mapstructure:"JWT_ACCESS_SECRET"`
+	JWTRefreshSecret       string        `mapstructure:"JWT_REFRESH_SECRET"`
+	JWTAccessTTL           time.Duration `mapstructure:"JWT_ACCESS_TTL"`
+	JWTRefreshTTL          time.Duration `mapstructure:"JWT_REFRESH_TTL"`
 }
 
 func Load() Config {

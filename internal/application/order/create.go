@@ -11,7 +11,7 @@ import (
 	"github.com/suncade/gogenesis/internal/pkg/helper"
 )
 
-func (u *usecase) Create(ctx context.Context, req CreateUpdateOrderRequest) (err error) {
+func (u *usecase) Create(ctx context.Context, req CreateUpdateOrderRequest) (uuid string, err error) {
 	ctx, span := gotel.DefaultTracer().Start(ctx, helper.GetFuncName())
 	defer span.End()
 
@@ -22,8 +22,8 @@ func (u *usecase) Create(ctx context.Context, req CreateUpdateOrderRequest) (err
 	err = u.orderRepository.Create(ctx, &order)
 	if err != nil {
 		err = pkgErrors.New(http.StatusUnprocessableEntity, constants.CODE_CREATE_ERROR, err)
-		return
+		return "", err
 	}
 
-	return
+	return order.UUID.String(), nil
 }

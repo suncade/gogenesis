@@ -7,7 +7,7 @@ import (
 )
 
 type OrderUsecase interface {
-	Create(ctx context.Context, req CreateUpdateOrderRequest) (err error)
+	Create(ctx context.Context, req CreateUpdateOrderRequest) (uuid string, err error)
 	GetAll(ctx context.Context, req GetAllOrderRequest) (resp GetAllOrderResponse, err error)
 	GetDetail(ctx context.Context, reqUUID string) (resp OrderDetailResponse, err error)
 	Update(ctx context.Context, reqUUID string, req CreateUpdateOrderRequest) (err error)

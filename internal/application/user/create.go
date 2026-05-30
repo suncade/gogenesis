@@ -12,6 +12,7 @@ import (
 	pkgErrors "github.com/suncade/gogenesis/internal/pkg/errors"
 	"github.com/suncade/gogenesis/internal/pkg/helper"
 	"github.com/suncade/gogenesis/internal/pkg/worker"
+	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
 
@@ -19,10 +20,21 @@ func (u *usecase) Create(ctx context.Context, req CreateUpdateUserRequest) (resp
 	ctx, span := gotel.DefaultTracer().Start(ctx, helper.GetFuncName())
 	defer span.End()
 
+	if req.Password == "" || req.Password != req.PasswordConfirm {
+		err = pkgErrors.New(http.StatusBadRequest, constants.CODE_INVALID_REQUEST, errors.New("password and password_confirm must match"))
+		return
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		err = pkgErrors.New(http.StatusInternalServerError, constants.CODE_CREATE_ERROR, err)
+		return
+	}
+
 	user := entity.User{
-		Name:     req.Name,
-		Username: req.Username,
-		Email:    req.Email,
+		Name:         req.Name,
+		Username:     req.Username,
+		Email:        req.Email,
+		PasswordHash: string(hash),
 	}
 
 	existingUser, err := u.userRepository.GetByUsernameOrEmail(ctx, req.Username, req.Email)
@@ -35,16 +47,18 @@ func (u *usecase) Create(ctx context.Context, req CreateUpdateUserRequest) (resp
 		return
 	}
 
-	err = u.userRepository.Create(ctx, &user)
-	if err != nil {
+	if err = u.userRepository.Create(ctx, &user); err != nil {
 		err = pkgErrors.New(http.StatusUnprocessableEntity, constants.CODE_CREATE_ERROR, err)
 		return
 	}
-
-	// Return created user UUID
-	resp = CreateUserResponse{
-		UUID: user.UUID.String(),
+	if len(req.RoleIDs) > 0 {
+		if err = u.userRoleRepo.SetRolesForUser(ctx, user.UUID, req.RoleIDs); err != nil {
+			err = pkgErrors.New(http.StatusUnprocessableEntity, constants.CODE_UPDATE_ERROR, err)
+			return
+		}
 	}
+
+	resp = CreateUserResponse{UUID: user.UUID.String()}
 
 	// Inform 3rd Party
 	payload := CreatedUserPayload{

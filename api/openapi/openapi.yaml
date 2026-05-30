@@ -6,6 +6,420 @@ info:
     title: ""
     version: 0.0.1
 paths:
+    /api/v1/audit-logs:
+        get:
+            tags:
+                - AuditLogService
+            operationId: AuditLogService_ListAuditLogs
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: operatorUuid
+                  in: query
+                  schema:
+                    type: string
+                - name: operatorUsername
+                  in: query
+                  schema:
+                    type: string
+                - name: action
+                  in: query
+                  schema:
+                    type: string
+                - name: timeFrom
+                  in: query
+                  schema:
+                    type: integer
+                    format: int64
+                - name: timeTo
+                  in: query
+                  schema:
+                    type: integer
+                    format: int64
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListAuditLogsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/audit-logs/export:
+        post:
+            tags:
+                - AuditLogService
+            operationId: AuditLogService_ExportAuditLogs
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ExportAuditLogsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ExportAuditLogsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/auth/login:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_Login
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/LoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LoginResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/auth/logout:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_Logout
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/LogoutRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/auth/refresh:
+        post:
+            tags:
+                - AuthService
+            operationId: AuthService_RefreshToken
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RefreshTokenRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/LoginResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/orders:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_GetAll
+            parameters:
+                - name: number
+                  in: query
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: perPage
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetAllOrderResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - OrderService
+            operationId: OrderService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CreateOrderResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/orders/{uuid}:
+        get:
+            tags:
+                - OrderService
+            operationId: OrderService_GetDetail
+            parameters:
+                - name: uuid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetOrderDetailResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        put:
+            tags:
+                - OrderService
+            operationId: OrderService_Update
+            parameters:
+                - name: uuid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateDeleteOrderResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        delete:
+            tags:
+                - OrderService
+            operationId: OrderService_Delete
+            parameters:
+                - name: uuid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateDeleteOrderResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/roles:
+        get:
+            tags:
+                - RoleService
+            operationId: RoleService_ListRoles
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListRolesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - RoleService
+            operationId: RoleService_CreateRole
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateRoleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CreateRoleResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/roles/me:
+        get:
+            tags:
+                - RoleService
+            operationId: RoleService_GetMyRoles
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetMyRolesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/roles/{id}:
+        get:
+            tags:
+                - RoleService
+            operationId: RoleService_GetRole
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int64
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetRoleResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        put:
+            tags:
+                - RoleService
+            operationId: RoleService_UpdateRole
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int64
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateRoleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateRoleResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        delete:
+            tags:
+                - RoleService
+            operationId: RoleService_DeleteRole
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int64
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DeleteRoleResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/v1/users:
         get:
             tags:
@@ -66,6 +480,90 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/CreateUserResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/users/{userUuid}/reset-password:
+        post:
+            tags:
+                - UserService
+            description: Reset user password (admin only)
+            operationId: UserService_ResetPassword
+            parameters:
+                - name: userUuid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ResetPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateDeleteResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/v1/users/{userUuid}/roles:
+        get:
+            tags:
+                - RoleService
+            operationId: RoleService_GetUserRoles
+            parameters:
+                - name: userUuid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetUserRolesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        put:
+            tags:
+                - RoleService
+            operationId: RoleService_SetUserRoles
+            parameters:
+                - name: userUuid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetUserRolesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetUserRolesResponse'
                 default:
                     description: Default error response
                     content:
@@ -174,11 +672,80 @@ paths:
                                 $ref: '#/components/schemas/Status'
 components:
     schemas:
+        AuditLogEntry:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int64
+                operatorUuid:
+                    type: string
+                operatorName:
+                    type: string
+                action:
+                    type: string
+                resourceType:
+                    type: string
+                resourceId:
+                    type: string
+                httpMethod:
+                    type: string
+                requestPath:
+                    type: string
+                responseStatus:
+                    type: string
+                responseCode:
+                    type: integer
+                    format: int32
+                errorMessage:
+                    type: string
+                ipAddress:
+                    type: string
+                userAgent:
+                    type: string
+                durationMs:
+                    type: integer
+                    format: int64
+                createdAt:
+                    type: integer
+                    format: int64
+        CreateOrderRequest:
+            required:
+                - number
+            type: object
+            properties:
+                number:
+                    type: string
+        CreateOrderResponse:
+            type: object
+            properties:
+                message:
+                    type: string
+                uuid:
+                    type: string
+        CreateRoleRequest:
+            required:
+                - code
+                - name
+            type: object
+            properties:
+                code:
+                    type: string
+                name:
+                    type: string
+        CreateRoleResponse:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int64
         CreateUserRequest:
             required:
                 - name
                 - username
                 - email
+                - password
+                - passwordConfirm
             type: object
             properties:
                 name:
@@ -187,11 +754,64 @@ components:
                     type: string
                 email:
                     type: string
+                password:
+                    type: string
+                passwordConfirm:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: integer
+                        format: int64
         CreateUserResponse:
             type: object
             properties:
                 uuid:
                     type: string
+        DeleteRoleResponse:
+            type: object
+            properties: {}
+        ExportAuditLogsRequest:
+            type: object
+            properties:
+                operatorUuid:
+                    type: string
+                operatorUsername:
+                    type: string
+                action:
+                    type: string
+                timeFrom:
+                    type: integer
+                    format: int64
+                timeTo:
+                    type: integer
+                    format: int64
+                limit:
+                    type: integer
+                    format: int32
+        ExportAuditLogsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AuditLogEntry'
+        GetAllOrderData:
+            type: object
+            properties:
+                orders:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/OrderData'
+                pagination:
+                    $ref: '#/components/schemas/PaginationData'
+        GetAllOrderResponse:
+            type: object
+            properties:
+                message:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/GetAllOrderData'
         GetAllUserData:
             type: object
             properties:
@@ -208,6 +828,25 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/GetAllUserData'
+        GetMyRolesResponse:
+            type: object
+            properties:
+                roles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/RoleData'
+        GetOrderDetailResponse:
+            type: object
+            properties:
+                message:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/OrderData'
+        GetRoleResponse:
+            type: object
+            properties:
+                role:
+                    $ref: '#/components/schemas/RoleData'
         GetUserDetailResponse:
             type: object
             properties:
@@ -215,6 +854,13 @@ components:
                     type: string
                 data:
                     $ref: '#/components/schemas/UserData'
+        GetUserRolesResponse:
+            type: object
+            properties:
+                roles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/RoleData'
         GoogleProtobufAny:
             type: object
             properties:
@@ -229,6 +875,68 @@ components:
                 dbStatus:
                     type: string
                     description: Database connection status
+        ListAuditLogsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AuditLogEntry'
+                total:
+                    type: integer
+                    format: int64
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        ListRolesResponse:
+            type: object
+            properties:
+                roles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/RoleData'
+        LoginRequest:
+            type: object
+            properties:
+                username:
+                    type: string
+                email:
+                    type: string
+                password:
+                    type: string
+        LoginResponse:
+            type: object
+            properties:
+                accessToken:
+                    type: string
+                refreshToken:
+                    type: string
+                expiresIn:
+                    type: integer
+                    format: int64
+                tokenType:
+                    type: string
+        LogoutRequest:
+            type: object
+            properties:
+                accessToken:
+                    type: string
+                refreshToken:
+                    type: string
+        OrderData:
+            type: object
+            properties:
+                uuid:
+                    type: string
+                number:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
         PaginationData:
             type: object
             properties:
@@ -244,6 +952,50 @@ components:
                 totalCount:
                     type: integer
                     format: int64
+        RefreshTokenRequest:
+            type: object
+            properties:
+                refreshToken:
+                    type: string
+                accessToken:
+                    type: string
+                    description: optional. if provided, the access token will be added to the blacklist and immediately invalidated after refresh (recommended to bring the current access token when refreshing)
+        ResetPasswordRequest:
+            required:
+                - userUuid
+                - newPassword
+                - newPasswordConfirm
+            type: object
+            properties:
+                userUuid:
+                    type: string
+                newPassword:
+                    type: string
+                newPasswordConfirm:
+                    type: string
+        RoleData:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int64
+                code:
+                    type: string
+                name:
+                    type: string
+        SetUserRolesRequest:
+            type: object
+            properties:
+                userUuid:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: integer
+                        format: int64
+        SetUserRolesResponse:
+            type: object
+            properties: {}
         Status:
             type: object
             properties:
@@ -260,11 +1012,43 @@ components:
                         $ref: '#/components/schemas/GoogleProtobufAny'
                     description: A list of messages that carry the error details.  There is a common set of message types for APIs to use.
             description: 'The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).'
+        UpdateDeleteOrderResponse:
+            type: object
+            properties:
+                message:
+                    type: string
         UpdateDeleteResponse:
             type: object
             properties:
                 message:
                     type: string
+        UpdateOrderRequest:
+            required:
+                - uuid
+                - number
+            type: object
+            properties:
+                uuid:
+                    type: string
+                number:
+                    type: string
+        UpdateRoleRequest:
+            required:
+                - id
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int64
+                code:
+                    type: string
+                name:
+                    type: string
+        UpdateRoleResponse:
+            type: object
+            properties:
+                role:
+                    $ref: '#/components/schemas/RoleData'
         UpdateUserRequest:
             required:
                 - uuid
@@ -277,6 +1061,17 @@ components:
                 username:
                     type: string
                 email:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: integer
+                        format: int64
+                oldPassword:
+                    type: string
+                newPassword:
+                    type: string
+                newPasswordConfirm:
                     type: string
         UserData:
             type: object
@@ -294,5 +1089,9 @@ components:
                 updatedAt:
                     type: string
 tags:
+    - name: AuditLogService
+    - name: AuthService
     - name: HealthCheckService
+    - name: OrderService
+    - name: RoleService
     - name: UserService

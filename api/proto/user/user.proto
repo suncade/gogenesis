@@ -38,6 +38,14 @@ message CreateUserRequest {
     (validate.rules).string.email = true,
     (google.api.field_behavior) = REQUIRED
   ];
+  string password = 4 [
+    (validate.rules).string = {min_len: 6, max_len: 100},
+    (google.api.field_behavior) = REQUIRED
+  ];
+  string password_confirm = 5 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+  repeated int64 role_ids = 6;
 }
 
 message UpdateUserRequest {
@@ -56,6 +64,24 @@ message UpdateUserRequest {
   string email = 4 [
     (validate.rules).string.email = true,
     (google.api.field_behavior) = OPTIONAL
+  ];
+  repeated int64 role_ids = 5;
+  string old_password = 6;
+  string new_password = 7;
+  string new_password_confirm = 8;
+}
+
+message ResetPasswordRequest {
+  string user_uuid = 1 [
+    (validate.rules).string.uuid = true,
+    (google.api.field_behavior) = REQUIRED
+  ];
+  string new_password = 2 [
+    (validate.rules).string = {min_len: 6, max_len: 100},
+    (google.api.field_behavior) = REQUIRED
+  ];
+  string new_password_confirm = 3 [
+    (google.api.field_behavior) = REQUIRED
   ];
 }
 
@@ -142,6 +168,14 @@ service UserService {
   rpc Delete(DeleteUserRequest) returns (UpdateDeleteResponse) {
     option (google.api.http) = {
       delete: "/api/v1/users/{uuid}"
+    };
+  }
+
+  // Reset user password (admin only)
+  rpc ResetPassword(ResetPasswordRequest) returns (UpdateDeleteResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/users/{user_uuid}/reset-password"
+      body: "*"
     };
   }
 }

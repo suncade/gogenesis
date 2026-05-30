@@ -11,10 +11,18 @@ import (
 	"time"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	"github.com/suncade/gogenesis/api/proto/audit_log"
+	"github.com/suncade/gogenesis/api/proto/auth"
 	"github.com/suncade/gogenesis/api/proto/health_check"
+	"github.com/suncade/gogenesis/api/proto/order"
+	"github.com/suncade/gogenesis/api/proto/role"
 	"github.com/suncade/gogenesis/api/proto/user"
 	"github.com/suncade/gogenesis/internal/container"
+	grpcAuditLog "github.com/suncade/gogenesis/internal/interface/grpc/audit_log"
+	grpcAuth "github.com/suncade/gogenesis/internal/interface/grpc/auth"
 	grpcHealthCheck "github.com/suncade/gogenesis/internal/interface/grpc/health_check"
+	grpcOrder "github.com/suncade/gogenesis/internal/interface/grpc/order"
+	grpcRole "github.com/suncade/gogenesis/internal/interface/grpc/role"
 	grpcUser "github.com/suncade/gogenesis/internal/interface/grpc/user"
 	"github.com/suncade/gogenesis/internal/pkg/validator"
 	"google.golang.org/grpc"
@@ -58,6 +66,10 @@ func startGRPCServer(addr string, container *container.Container) *grpc.Server {
 	// Inject dependency
 	validator := validator.SetupValidator()
 	userHandler := grpcUser.NewHandler().SetUserUsecase(container.UserUsecase).SetValidator(validator).Validate()
+	authHandler := grpcAuth.NewHandler().SetAuthUsecase(container.AuthUsecase).Validate()
+	roleHandler := grpcRole.NewHandler().SetRoleUsecase(container.RoleUsecase).Validate()
+	auditLogHandler := grpcAuditLog.NewHandler().SetAuditLogUsecase(container.AuditLogUsecase).Validate()
+	orderHandler := grpcOrder.NewHandler().SetOrderUsecase(container.OrderUsecase).Validate()
 	healthCheckHandler := grpcHealthCheck.NewHandler().SetHealthCheckUsecase(container.HealthCheckUsecase).Validate()
 
 	// Register service
@@ -65,11 +77,17 @@ func startGRPCServer(addr string, container *container.Container) *grpc.Server {
 		grpc.ChainUnaryInterceptor(
 			TracingMiddleware(),
 			GRPCLoggingMiddleware(container),
+			AuthMiddleware(container),
+			AuditInterceptor(container),
 		),
 	)
 
 	// Note: This will work after running: make proto-gen-all
 	health_check.RegisterHealthCheckServiceServer(s, healthCheckHandler)
+	auth.RegisterAuthServiceServer(s, authHandler)
+	role.RegisterRoleServiceServer(s, roleHandler)
+	audit_log.RegisterAuditLogServiceServer(s, auditLogHandler)
+	order.RegisterOrderServiceServer(s, orderHandler)
 	user.RegisterUserServiceServer(s, userHandler)
 	reflection.Register(s) // for grpc-cli testing, remove this for production
 
@@ -105,6 +123,18 @@ func startGatewayServer(gatewayAddr, grpcAddr string, container *container.Conta
 
 	// Register services
 	if err := health_check.RegisterHealthCheckServiceHandler(ctx, mux, conn); err != nil {
+		panic(err)
+	}
+	if err := auth.RegisterAuthServiceHandler(ctx, mux, conn); err != nil {
+		panic(err)
+	}
+	if err := role.RegisterRoleServiceHandler(ctx, mux, conn); err != nil {
+		panic(err)
+	}
+	if err := audit_log.RegisterAuditLogServiceHandler(ctx, mux, conn); err != nil {
+		panic(err)
+	}
+	if err := order.RegisterOrderServiceHandler(ctx, mux, conn); err != nil {
 		panic(err)
 	}
 	if err := user.RegisterUserServiceHandler(ctx, mux, conn); err != nil {

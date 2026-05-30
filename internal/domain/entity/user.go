@@ -8,12 +8,13 @@ import (
 )
 
 type User struct {
-	UUID      uuid.UUID `gorm:"primaryKey"`
-	Name      string
-	Username  string
-	Email     string
-	CreatedAt time.Time `gorm:"<-:create"`
-	UpdatedAt time.Time
+	UUID         uuid.UUID `gorm:"primaryKey"`
+	Name         string
+	Username     string
+	Email        string
+	PasswordHash string    `gorm:"column:password_hash;size:255;not null"`
+	CreatedAt    time.Time `gorm:"<-:create"`
+	UpdatedAt    time.Time
 	DeletedAt gorm.DeletedAt
 }
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"sort"
 	"text/template"
 	"time"
 
@@ -97,11 +98,18 @@ func (m *Migrator) AddMigration(mg *Migration) {
 	m.Migrations[mg.Name] = mg
 }
 
-// Up runs pending migrations
+// Up runs pending migrations (in name order so dependencies run first)
 func (m *Migrator) Up() error {
 	tx := m.db.Begin()
 
-	for _, mg := range m.Migrations {
+	names := make([]string, 0, len(m.Migrations))
+	for name := range m.Migrations {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+
+	for _, name := range names {
+		mg := m.Migrations[name]
 		if mg.done {
 			continue
 		}
@@ -127,15 +135,20 @@ func (m *Migrator) Up() error {
 	return nil
 }
 
-// Down reverts the last batch of migrations
+// Down reverts the last batch of migrations (reverse name order)
 func (m *Migrator) Down() error {
 	tx := m.db.Begin()
 
-	for _, mg := range m.Migrations {
-		if !mg.done || mg.Batch != m.MaxBatch {
-			continue
+	names := make([]string, 0, len(m.Migrations))
+	for name, mg := range m.Migrations {
+		if mg.done && mg.Batch == m.MaxBatch {
+			names = append(names, name)
 		}
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(names)))
 
+	for _, name := range names {
+		mg := m.Migrations[name]
 		fmt.Println("Reverting migration:", mg.Name)
 		if err := mg.Down(tx); err != nil {
 			tx.Rollback()

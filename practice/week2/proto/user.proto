@@ -1,0 +1,72 @@
+// 指定 proto 版本
+syntax = "proto3";
+
+// 指定生成的 Go 代码的包路径
+option go_package = "practice/week2/proto";
+
+// 导入 HTTP 注解，用于定义 REST API
+import "google/api/annotations.proto";
+
+// ========== 定义消息 ==========
+
+// User 消息：表示用户信息
+// message 是 Protocol Buffers 中定义数据结构的基本单位
+message User {
+  // 用户 ID：唯一标识
+  // int64 是 64 位整数类型
+  // = 1 是字段编号，必须是唯一的正整数
+  int32 id = 1;
+  
+  // 用户名
+  // string 是字符串类型
+  string name = 2;
+  
+  // 邮箱
+  string email = 3;
+}
+
+// CreateUserRequest 请求消息：创建用户的请求
+message CreateUserRequest {
+  // 用户名：必填字段
+  string name = 1;
+  
+  // 邮箱：必填字段
+  string email = 2;
+}
+
+// GetUserRequest 请求消息：获取用户的请求
+message GetUserRequest {
+  // 用户 ID：必填字段
+  // 用于指定要查询哪个用户
+  int32 id = 1;
+}
+
+// ========== 定义服务 ==========
+
+// UserService 服务：定义用户相关的 RPC 方法
+// service 是一组 RPC 方法的集合
+service UserService {
+  // CreateUser 方法：创建新用户
+  // rpc 关键字定义一个 RPC 方法
+  // CreateUserRequest 是请求消息类型
+  // User 是响应消息类型
+  // 括号中的注解定义了 HTTP 映射
+  rpc CreateUser(CreateUserRequest) returns (User) {
+    // 将这个 RPC 方法映射到 HTTP POST 请求
+    // /v1/users 是 HTTP 路径
+    // body 表示请求体中的数据
+    option (google.api.http) = {
+      post: "/v1/users"
+      body: "*"
+    };
+  }
+  
+  // GetUser 方法：获取用户信息
+  rpc GetUser(GetUserRequest) returns (User) {
+    // 将这个 RPC 方法映射到 HTTP GET 请求
+    // /v1/users/{id} 是 HTTP 路径，{id} 是路径参数
+    option (google.api.http) = {
+      get: "/v1/users/{id}"
+    };
+  }
+}

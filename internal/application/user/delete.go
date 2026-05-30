@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/insaneadinesia/gobang/gotel"
+	"github.com/suncade/gogenesis/internal/pkg/authctx"
 	"github.com/suncade/gogenesis/internal/pkg/constants"
 	pkgErrors "github.com/suncade/gogenesis/internal/pkg/errors"
 	"github.com/suncade/gogenesis/internal/pkg/helper"
@@ -16,6 +17,15 @@ import (
 func (u *usecase) Delete(ctx context.Context, reqUUID string) (err error) {
 	ctx, span := gotel.DefaultTracer().Start(ctx, helper.GetFuncName())
 	defer span.End()
+
+	// Normal user can only delete themselves.
+	currentID, ok := authctx.UserID(ctx)
+	if !ok {
+		return ErrPermissionDenied
+	}
+	if !authctx.HasRole(ctx, "admin") && reqUUID != currentID {
+		return ErrPermissionDenied
+	}
 
 	parseUUID, err := uuid.Parse(reqUUID)
 	if err != nil {

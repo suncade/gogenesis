@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package role;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "validate/validate.proto";
+
+option go_package = "github.com/suncade/gogenesis/api/proto/role";
+
+message RoleData {
+  int64 id = 1;
+  string code = 2;
+  string name = 3;
+}
+
+message ListRolesRequest {}
+
+message ListRolesResponse {
+  repeated RoleData roles = 1;
+}
+
+message GetMyRolesRequest {}
+
+message GetMyRolesResponse {
+  repeated RoleData roles = 1;
+}
+
+message GetUserRolesRequest {
+  string user_uuid = 1;
+}
+
+message GetUserRolesResponse {
+  repeated RoleData roles = 1;
+}
+
+message SetUserRolesRequest {
+  string user_uuid = 1;
+  repeated int64 role_ids = 2;
+}
+
+message SetUserRolesResponse {}
+
+// ----- role CRUD (only admin can operate) -----
+
+message GetRoleRequest {
+  int64 id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetRoleResponse {
+  RoleData role = 1;
+}
+
+message CreateRoleRequest {
+  string code = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (validate.rules).string = {min_len: 1, max_len: 50}
+  ];
+  string name = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (validate.rules).string = {min_len: 1, max_len: 100}
+  ];
+}
+
+message CreateRoleResponse {
+  int64 id = 1;
+}
+
+message UpdateRoleRequest {
+  int64 id = 1 [(google.api.field_behavior) = REQUIRED];
+  string code = 2 [(google.api.field_behavior) = OPTIONAL];
+  string name = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message UpdateRoleResponse {
+  RoleData role = 1;
+}
+
+message DeleteRoleRequest {
+  int64 id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message DeleteRoleResponse {}
+
+service RoleService {
+  rpc ListRoles(ListRolesRequest) returns (ListRolesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/roles"
+    };
+  }
+  rpc GetMyRoles(GetMyRolesRequest) returns (GetMyRolesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/roles/me"
+    };
+  }
+  rpc GetUserRoles(GetUserRolesRequest) returns (GetUserRolesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/users/{user_uuid}/roles"
+    };
+  }
+  rpc SetUserRoles(SetUserRolesRequest) returns (SetUserRolesResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/users/{user_uuid}/roles"
+      body: "*"
+    };
+  }
+  rpc GetRole(GetRoleRequest) returns (GetRoleResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/roles/{id}"
+    };
+  }
+  rpc CreateRole(CreateRoleRequest) returns (CreateRoleResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/roles"
+      body: "*"
+    };
+  }
+  rpc UpdateRole(UpdateRoleRequest) returns (UpdateRoleResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/roles/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteRole(DeleteRoleRequest) returns (DeleteRoleResponse) {
+    option (google.api.http) = {
+      delete: "/api/v1/roles/{id}"
+    };
+  }
+}

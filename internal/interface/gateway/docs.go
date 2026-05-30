@@ -16,6 +16,29 @@ const (
 	openAPIFilePathYAML = "api/openapi/openapi.yaml"
 )
 
+// injectJWTSecurity inject JWT Bearer security scheme into OpenAPI spec, so that Swagger UI displays Authorize and carries Authorization header with requests
+func injectJWTSecurity(spec map[string]interface{}) {
+	if spec == nil {
+		return
+	}
+	components, _ := spec["components"].(map[string]interface{})
+	if components == nil {
+		components = make(map[string]interface{})
+		spec["components"] = components
+	}
+	components["securitySchemes"] = map[string]interface{}{
+		"bearerAuth": map[string]interface{}{
+			"type":         "http",
+			"scheme":       "bearer",
+			"bearerFormat": "JWT",
+			"description":  "Login 获取 access_token 后填入，或直接填 Bearer <token>",
+		},
+	}
+	spec["security"] = []interface{}{
+		map[string]interface{}{"bearerAuth": []interface{}{}},
+	}
+}
+
 // setupDocsRoutes configures routes for OpenAPI documentation and Swagger UI
 // This is part of the interface/transport layer (Clean Architecture) and is responsible
 // for serving API documentation to external consumers (frontend, developers, etc.)
@@ -53,16 +76,23 @@ func setupDocsRoutes(mux *http.ServeMux) {
 			return
 		}
 
-		// Validate it's valid JSON
-		var jsonData interface{}
+		// Validate and parse to inject JWT security (Swagger UI Authorize)
+		var jsonData map[string]interface{}
 		if err := json.Unmarshal(data, &jsonData); err != nil {
 			http.Error(w, "Invalid OpenAPI JSON: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		injectJWTSecurity(jsonData)
+
+		out, err := json.Marshal(jsonData)
+		if err != nil {
+			http.Error(w, "Failed to marshal OpenAPI: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
 
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Write(data)
+		w.Write(out)
 	})
 
 	// Serve Swagger UI page
